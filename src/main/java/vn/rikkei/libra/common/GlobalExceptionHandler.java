@@ -5,6 +5,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -68,6 +69,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiError> handleIntegrity(DataIntegrityViolationException ex, HttpServletRequest req) {
         return build(HttpStatus.CONFLICT, "CONFLICT", "Dữ liệu vi phạm ràng buộc", req, List.of());
+    }
+
+    @ExceptionHandler(PessimisticLockingFailureException.class)
+    public ResponseEntity<ApiError> handleLockTimeout(PessimisticLockingFailureException ex, HttpServletRequest req) {
+        log.warn("Lock timeout at {}", req.getRequestURI());
+        return build(HttpStatus.CONFLICT, "CONFLICT", "Dữ liệu đang được xử lý, vui lòng thử lại", req, List.of());
     }
 
     @ExceptionHandler(Exception.class)

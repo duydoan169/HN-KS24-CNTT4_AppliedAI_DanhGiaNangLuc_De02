@@ -8,6 +8,8 @@ import vn.rikkei.libra.common.BadRequestException;
 import vn.rikkei.libra.common.PageResponse;
 import vn.rikkei.libra.common.ResourceNotFoundException;
 
+import java.util.Locale;
+
 @Service
 @Transactional(readOnly = true)
 public class BookService {
@@ -22,7 +24,7 @@ public class BookService {
         if (page < 0 || size < 1 || size > 50) {
             throw new BadRequestException("page phải >= 0, size từ 1 đến 50");
         }
-        String kw = keyword == null || keyword.isBlank() ? null : keyword.trim();
+        String kw = keyword == null || keyword.isBlank() ? null : keyword.trim().toLowerCase(Locale.ROOT);
         String g = genre == null || genre.isBlank() ? null : genre.trim().toUpperCase();
         return PageResponse.from(bookRepository.search(g, kw, PageRequest.of(page, size, Sort.by("id")))
                 .map(BookResponse::from));
